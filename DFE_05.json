@@ -37,6 +37,7 @@
     "AGV.Clamp",
     "AGV.ClampFinger1",
     "AGV.ClampFinger2",
+    "AGV.Light",
     "Tray",
     "Grid",
     "Box"
@@ -110,7 +111,7 @@
           "unit": 1
         }
       ],
-      "position": [-103, 252, -930],
+      "position": [-103, 252, -928.7],
       "rotation": [0, 0, 1.570796],
       "placementRelTo": "building",
       "statechart": {
@@ -3349,6 +3350,12 @@
                 "action":  "sendEvent",
                  "event":  "AGVdone",
                  "delay":  1200
+              },
+                               {
+                "action":  "setRepresentation",
+                 "target":  "AGV.Light",
+                 "blink":  400,
+                 "intensity":  3
               }             
             ]         
           },
@@ -3469,6 +3476,11 @@
                  "event":  "agvAtBox",
                  "delay":  1000,
                  "to":  "PP2_SC"
+              },
+                               {
+                "action":  "setRepresentation",
+                 "target":  "AGV.Light",
+                 "blink":  0
               }             
             ]         
           },
@@ -3493,6 +3505,12 @@
                 "action":  "sendEvent",
                  "event":  "AGVdone",
                  "delay":  1200
+              },
+                               {
+                "action":  "setRepresentation",
+                 "target":  "AGV.Light",
+                 "blink":  400,
+                 "intensity":  3
               }             
             ]         
           },
@@ -3612,6 +3630,11 @@
                 "action":  "sendEvent",
                  "event":  "AGVdone",
                  "delay":  1000
+              },
+                               {
+                "action":  "setRepresentation",
+                 "target":  "AGV.Light",
+                 "blink":  0
               }             
             ]         
           }     
@@ -3667,6 +3690,18 @@
          "MotionType":  "ANIMATED",
          "isTrigger":  true
       }
+    },
+    {
+      "id":  "AGV.Light",
+      "type": "https://w3id.org/ontoeng/factory#Artifact",
+      "representations": [
+        {
+          "file": "AGV.glb#AGV_Body_light_cyan",
+          "unit": 1
+        }
+      ],
+      "placementRelTo": "AGV",
+      "parentObject": "AGV"
     },
     {
       "id":  "Tray",
