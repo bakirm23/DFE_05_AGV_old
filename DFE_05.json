@@ -3320,11 +3320,6 @@
                    "atLoad":  {
                          "on":  {
                                "trayFull":  "clampLoad"             
-            }         
-          },
-                   "clampLoad":  {
-                         "on":  {
-                               "AGVdone":  "L1"             
             },
                          "entry":  [
                                {
@@ -3333,7 +3328,14 @@
                  "position":  [-170, 0, -1265],
                  "rotation":  [0, 1.5707963267949, 0],
                  "duration":  1
-              },
+              }             
+            ]         
+          },
+                   "clampLoad":  {
+                         "on":  {
+                               "AGVdone":  "L1"             
+            },
+                         "entry":  [
                                {
                 "action":  "moveTo",
                  "target":  "AGV.ClampFinger1",
