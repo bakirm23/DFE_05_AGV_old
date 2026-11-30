@@ -20,6 +20,21 @@
           } 
         } 
       ] 
+    },
+    {
+      "id":  "B1",
+       "actions":  [
+        {
+          "trigger":  {
+            "type":  "timestamp",
+             "data":  "300000"
+          },
+           "event":  {
+            "type": "sendEvent",
+            "data":  "timerEnd"
+          } 
+        } 
+      ] 
     }
   ],
    "sequences":  [],
