@@ -7,16 +7,16 @@
   },
    "nodes":  [
     {
-      "id":  "AGV",
+      "id":  "PP",
        "actions":  [
         {
           "trigger":  {
             "type":  "timestamp",
-             "data":  "2000"
+             "data":  "1000"
           },
            "event":  {
             "type": "sendEvent",
-            "data":  "trayFull"
+            "data":  "start"
           } 
         } 
       ] 
@@ -27,7 +27,7 @@
         {
           "trigger":  {
             "type":  "timestamp",
-             "data":  "30000"
+             "data":  "120000"
           },
            "event":  {
             "type": "sendEvent",
