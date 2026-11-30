@@ -20,21 +20,6 @@
           } 
         } 
       ] 
-    },
-    {
-      "id":  "AGV",
-       "actions":  [
-        {
-          "trigger":  {
-            "type":  "timestamp",
-             "data":  "120000"
-          },
-           "event":  {
-            "type": "sendEvent",
-            "data":  "trayEmpty"
-          } 
-        } 
-      ] 
     }
   ],
    "sequences":  [],
