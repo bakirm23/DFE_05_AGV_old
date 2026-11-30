@@ -7,6 +7,8 @@
   "scene":  [
     "building",
     "B1",
+    "B1_Sensor",
+    "B1_Receiver",
     "part_01",
     "part_02",
     "part_03",
@@ -80,6 +82,7 @@
           },
                    "advance":  {
                          "on":  {
+                               "partAtSensor":  "idle",
                                "B1stop":  "idle"             
             },
                          "entry":  [
@@ -91,12 +94,73 @@
                                {
                 "action":  "sendEvent",
                  "event":  "B1stop",
-                 "delay":  2500
+                 "delay":  3500
               }             
             ]         
           }     
         } 
       }
+    },
+    {
+      "id":  "B1_Sensor",
+      "type": "https://w3id.org/ontoeng/factory#SensorBarrier",
+      "representations": [
+        {
+          "file": "Sensor.glb",
+          "unit": 1
+        }
+      ],
+      "position": [-103, 252, -930],
+      "rotation": [0, 0, 1.570796],
+      "placementRelTo": "building",
+      "statechart": {
+             "id":  "B1_Sensor_SC",
+             "initial":  "Idle",
+             "states":  {
+                   "Idle":  {
+                         "meta":  {
+              "type":  "https://w3id.org/ontoeng/factory#SensorIdle"
+            },
+                         "on":  {
+                               "OBJECT_DETECTED":  "Detecting"             
+            }         
+          },
+                   "Detecting":  {
+                         "meta":  {
+              "type":  "https://w3id.org/ontoeng/factory#SensorDetecting"
+            },
+                         "on":  {
+                               "OBJECT_REMOVED":  "Idle"             
+            },
+                         "entry":  [
+                               {
+                "action":  "sendEvent",
+                 "event":  "partAtSensor",
+                 "to":  "B1_SC"
+              },
+                               {
+                "action":  "sendEvent",
+                 "event":  "OBJECT_REMOVED",
+                 "delay":  200
+              }             
+            ]         
+          }     
+        } 
+      }
+    },
+    {
+      "id":  "B1_Receiver",
+      "type": "https://w3id.org/ontoeng/factory#SensorBarrierReceiver",
+      "representations": [
+        {
+          "file": "Sensor2.glb",
+          "unit": 1
+        }
+      ],
+      "position": [0, -233.2, -14.9],
+      "rotation": [3.14159, 0, 0],
+      "placementRelTo": "B1_Sensor",
+      "parentObject": "B1_Sensor"
     },
     {
       "id":  "part_01",
