@@ -6,17 +6,18 @@
      "RepoAnim":  ""
   },
    "nodes":  [
+    ,
     {
-      "id":  "B1",
+      "id":  "AGV",
        "actions":  [
         {
           "trigger":  {
             "type":  "timestamp",
-             "data":  "1000"
+             "data":  "30000"
           },
            "event":  {
             "type": "sendEvent",
-            "data":  "B1startF"
+            "data":  "trayEmpty"
           } 
         } 
       ] 

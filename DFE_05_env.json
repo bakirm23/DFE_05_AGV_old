@@ -172,7 +172,7 @@
 		"engine": "havok",
 		"gravity": [
 			0,
-			-9.81,
+			-40,
 			0
 		],
 		"viewer": false
