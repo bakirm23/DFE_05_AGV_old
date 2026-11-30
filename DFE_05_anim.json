@@ -6,7 +6,21 @@
      "RepoAnim":  ""
   },
    "nodes":  [
-    ,
+    {
+      "id":  "AGV",
+       "actions":  [
+        {
+          "trigger":  {
+            "type":  "timestamp",
+             "data":  "2000"
+          },
+           "event":  {
+            "type": "sendEvent",
+            "data":  "trayFull"
+          } 
+        } 
+      ] 
+    },
     {
       "id":  "AGV",
        "actions":  [

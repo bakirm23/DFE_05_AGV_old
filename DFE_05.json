@@ -25,7 +25,7 @@
     "PP.Finger1",
     "PP.Finger2",
     "AGV",
-    "AGV.clamp",
+    "AGV.Clamp",
     "AGV.ClampFinger1",
     "AGV.ClampFinger2",
     "Tray",
@@ -785,7 +785,7 @@
       }
     },
     {
-      "id":  "AGV.clamp",
+      "id":  "AGV.Clamp",
       "type": "https://w3id.org/ontoeng/factory#JawGripper",
       "representations": [
         {
@@ -796,8 +796,44 @@
       "placementRelTo": "AGV",
       "parentObject": "AGV"
     },
-    ,
-    ,
+    {
+      "id":  "AGV.ClampFinger1",
+      "type": "https://w3id.org/ontoeng/factory#JawFinger",
+      "representations": [
+        {
+          "file": "AGV.glb#AGV_ClampFinger1",
+          "unit": 1
+        }
+      ],
+      "placementRelTo": "AGV.Clamp",
+      "parentObject": "AGV.Clamp",
+      "properties": {
+        "mass":  0,
+         "restitution":  0.0,
+         "friction":  0.0,
+         "MotionType":  "ANIMATED",
+         "isTrigger":  true
+      }
+    },
+    {
+      "id":  "AGV.ClampFinger2",
+      "type": "https://w3id.org/ontoeng/factory#JawFinger",
+      "representations": [
+        {
+          "file": "AGV.glb#AGV_ClampFinger2",
+          "unit": 1
+        }
+      ],
+      "placementRelTo": "AGV.Clamp",
+      "parentObject": "AGV.Clamp",
+      "properties": {
+        "mass":  0,
+         "restitution":  0.0,
+         "friction":  0.0,
+         "MotionType":  "ANIMATED",
+         "isTrigger":  true
+      }
+    },
     {
       "id":  "Tray",
       "type": "https://w3id.org/ontoeng/factory#Artifact",
@@ -807,6 +843,8 @@
           "unit": 1
         }
       ],
+      "position": [60, 156, -1285],
+      "rotation": [0, 0, 0],
       "placementRelTo": "building",
       "properties": {
         "mass":  5,
