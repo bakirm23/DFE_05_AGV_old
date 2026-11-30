@@ -1,0 +1,152 @@
+{
+  "context": {
+    "assetTrail": false,
+    "UnitOfMeasureScale": 0.001,
+    "Zup": false,
+    "RepoAnim": ""
+  },
+  "nodes": [
+    {
+      "id": "PP1",
+      "actions": [
+        {
+          "trigger": {
+            "type": "timestamp",
+            "data": "1000"
+          },
+          "event": {
+            "type": "sendEvent",
+            "data": "goPick"
+          }
+        },
+        {
+          "trigger": {
+            "type": "timestamp",
+            "data": "3500"
+          },
+          "event": {
+            "type": "sendEvent",
+            "data": "goLift"
+          }
+        },
+        {
+          "trigger": {
+            "type": "timestamp",
+            "data": "5000"
+          },
+          "event": {
+            "type": "sendEvent",
+            "data": "goMove"
+          }
+        },
+        {
+          "trigger": {
+            "type": "timestamp",
+            "data": "7000"
+          },
+          "event": {
+            "type": "sendEvent",
+            "data": "goLower"
+          }
+        },
+        {
+          "trigger": {
+            "type": "timestamp",
+            "data": "9500"
+          },
+          "event": {
+            "type": "sendEvent",
+            "data": "goUp"
+          }
+        },
+        {
+          "trigger": {
+            "type": "timestamp",
+            "data": "11000"
+          },
+          "event": {
+            "type": "sendEvent",
+            "data": "goHome"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AGV",
+      "actions": [
+        {
+          "trigger": {
+            "type": "timestamp",
+            "data": "12500"
+          },
+          "event": {
+            "type": "sendEvent",
+            "data": "AGV_L1"
+          }
+        },
+        {
+          "trigger": {
+            "type": "timestamp",
+            "data": "14150"
+          },
+          "event": {
+            "type": "sendEvent",
+            "data": "AGV_T1"
+          }
+        },
+        {
+          "trigger": {
+            "type": "timestamp",
+            "data": "16950"
+          },
+          "event": {
+            "type": "sendEvent",
+            "data": "AGV_L2"
+          }
+        },
+        {
+          "trigger": {
+            "type": "timestamp",
+            "data": "21525"
+          },
+          "event": {
+            "type": "sendEvent",
+            "data": "AGV_T2"
+          }
+        },
+        {
+          "trigger": {
+            "type": "timestamp",
+            "data": "24325"
+          },
+          "event": {
+            "type": "sendEvent",
+            "data": "AGV_L3"
+          }
+        },
+        {
+          "trigger": {
+            "type": "timestamp",
+            "data": "35592"
+          },
+          "event": {
+            "type": "sendEvent",
+            "data": "AGV_T3"
+          }
+        },
+        {
+          "trigger": {
+            "type": "timestamp",
+            "data": "38392"
+          },
+          "event": {
+            "type": "sendEvent",
+            "data": "AGV_L4"
+          }
+        }
+      ]
+    }
+  ],
+  "sequences": [],
+  "bookmarks": []
+}
