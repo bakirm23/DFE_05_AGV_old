@@ -18,18 +18,22 @@ env = json.load(open(f'{SRC}/DFE_05_env.json'))
 A = {a['id']: a for a in scene['assets']}
 
 # ---------------- geometry ----------------
-AGV_LOAD = (60.0, -1360.0, PI / 2)       # x, z, heading (rotation y); local +x -> world -z
-POCKETS_LOCAL = {                         # from make_agv.py (local x, local z), floor y 230
-    1: (-264, -138), 2: (-264, -62), 3: (-192, -138), 4: (-192, -62), 5: (-120, -138),
-    6: (-120, -62), 7: (-48, -138), 8: (-48, -62), 9: (24, -138), 10: (24, -62)}
+sys.path.insert(0, __import__('os').path.dirname(__file__))
+import make_agv as MA
+AGV_LOAD = (60.0, -1360.0, 0.0)          # x, z, rotation y. Rotation 0 = driving towards world -z
+DECK = MA.DECK
 
 
-def pocket_world(k, agv=AGV_LOAD):
-    lx, lz = POCKETS_LOCAL[k]
+def to_world(lx, lz, agv=AGV_LOAD):
     x, z, th = agv
     c, s = math.cos(th), math.sin(th)
     # Babylon/VEB.js rotation y: local (lx, lz) -> (lx*c + lz*s, -lx*s + lz*c)
     return (x + lx * c + lz * s, z - lx * s + lz * c)
+
+
+def pocket_world(k, agv=AGV_LOAD):
+    px, pz = MA.POCKETS[k]
+    return to_world(MA.TRAY_C[0] + px, MA.TRAY_C[1] + pz, agv)
 
 
 # Robot 1 (standard Pick_and_Place_Robot.glb, rotation 0)
@@ -67,8 +71,6 @@ def fingers(rid, closed, delay=None, dur=500):
 
 
 # ---------------- parts ----------------
-for k in (8, 9, 10):
-    pass
 start_pockets = {'part_08': 9, 'part_09': 10, 'part_10': 5}
 for pid, k in start_pockets.items():
     x, z = pocket_world(k)
@@ -126,50 +128,69 @@ for sub in old_pp[1:]:
     a['parentObject'] = a['parentObject'].replace('PP', rid, 1)
     new_robot_assets.append(a)
 
-# ---------------- AGV ----------------
+# ---------------- AGV + clamp + tray ----------------
 V = 400.0          # mm/s on straights
 TURN = 2500        # ms per 90 deg turn
-route = [          # (state, x, z, heading) ; straights then turns
-    ('L1', 60, -1900, PI / 2),
-    ('T1', 60, -1900, PI),
-    ('L2', -1650, -1900, PI),
-    ('T2', -1650, -1900, 3 * PI / 2),
-    ('L3', -1650, 2487, 3 * PI / 2),
-    ('T3', -1650, 2487, PI),
-    ('L4', -2200, 2487, PI),
+T_CLAMP = 12000    # clamp closes after robot 1 has loaded
+route = [          # (state, x, z, rotation y). One turn only; the long +z leg is driven sideways
+    ('L1', 60, -1900, 0.0),             # forward (-z), away from B1 and PP1
+    ('T1', 60, -1900, PI / 2),          # turn: front now points -x
+    ('L2', -1650, -1900, PI / 2),       # forward (-x)
+    ('L3', -1650, 2487, PI / 2),        # sideways (+z), mecanum/omni drive
+    ('L4', -2200, 2487, PI / 2),        # forward (-x) into the box station
 ]
 agv_states = {"atLoad": {"on": {"AGV_L1": "L1"}}}
-timeline = []
+timeline = [(T_CLAMP, 'AGV', 'AGV_clamp')]
+agv_states["atLoad"]["on"]["AGV_clamp"] = "clamped"
+agv_states["clamped"] = {"on": {"AGV_L1": "L1"},
+                         "entry": [mv('AGV.ClampFinger1', [0, MA.JAW_Y, MA.JAW_CLOSED], 800),
+                                   mv('AGV.ClampFinger2', [0, MA.JAW_Y, -MA.JAW_CLOSED], 800)]}
 prev = AGV_LOAD
-t = 12500
+t = T_CLAMP + 1500
 for i, (st, x, z, th) in enumerate(route):
     dist = math.hypot(x - prev[0], z - prev[1])
     dur = TURN if dist < 1 else int(dist / V * 1000)
-    nxt = route[i + 1][0] if i + 1 < len(route) else None
-    agv_states[st] = {"entry": [mv('AGV', [x, 0, z], dur, rot=[0, th, 0])]}
-    if nxt:
-        agv_states[st]["on"] = {f'AGV_{nxt}': nxt}
+    nxt = route[i + 1][0] if i + 1 < len(route) else 'release'
+    agv_states[st] = {"on": {f'AGV_{nxt}': nxt}, "entry": [mv('AGV', [x, 0, z], dur, rot=[0, th, 0])]}
     timeline.append((t, 'AGV', f'AGV_{st}'))
-    t += dur + 300
+    t += dur + 400
     prev = (x, z, th)
-T_END = t
+agv_states['release'] = {"entry": [mv('AGV.ClampFinger1', [0, MA.JAW_Y, MA.JAW_OPEN], 800),
+                                   mv('AGV.ClampFinger2', [0, MA.JAW_Y, -MA.JAW_OPEN], 800)]}
+timeline.append((t, 'AGV', 'AGV_release'))
+T_END = t + 1000
 
 agv = {
     "id": "AGV",
     "type": "https://w3id.org/ontoeng/factory#Artifact",
     "representations": [{"file": "AGV.glb", "unit": 1}],
     "position": [AGV_LOAD[0], 0, AGV_LOAD[1]],
-    "rotation": [0, round(AGV_LOAD[2], 6), 0],
+    "rotation": [0, 0, 0],
     "placementRelTo": "building",
     "properties": {"mass": 0, "restitution": 0.1, "friction": 0.9, "MotionType": "ANIMATED"},
     "statechart": {"id": "AGV_SC", "initial": "atLoad", "states": agv_states},
 }
+clamp = {"id": "AGV.Clamp", "type": "https://w3id.org/ontoeng/factory#JawGripper",
+         "representations": [{"file": "AGV.glb#AGV_Clamp", "unit": 1}],
+         "placementRelTo": "AGV", "parentObject": "AGV"}
+fingers_a = [{"id": f"AGV.ClampFinger{k}", "type": "https://w3id.org/ontoeng/factory#JawFinger",
+              "representations": [{"file": f"AGV.glb#AGV_ClampFinger{k}", "unit": 1}],
+              "placementRelTo": "AGV.Clamp", "parentObject": "AGV.Clamp",
+              "properties": {"mass": 0, "restitution": 0.0, "friction": 0.0, "MotionType": "ANIMATED", "isTrigger": True}}
+             for k in (1, 2)]
+tx, tz = to_world(*MA.TRAY_C)
+tray = {"id": "Tray", "type": "https://w3id.org/ontoeng/factory#Artifact",
+        "representations": [{"file": "Tray.glb", "unit": 1}],
+        "position": [round(tx, 1), DECK, round(tz, 1)], "rotation": [0, 0, 0],
+        "placementRelTo": "building",
+        "properties": {"mass": 5, "restitution": 0.05, "friction": 0.9}}
+agv_assets = [agv, clamp] + fingers_a + [tray]
 
 # insert robot + AGV before Grid
 gi = scene['scene'].index('Grid')
-scene['scene'][gi:gi] = [a['id'] for a in new_robot_assets] + ['AGV']
+scene['scene'][gi:gi] = [a['id'] for a in new_robot_assets + agv_assets]
 ai = [a['id'] for a in scene['assets']].index('Grid')
-scene['assets'][ai:ai] = new_robot_assets + [agv]
+scene['assets'][ai:ai] = new_robot_assets + agv_assets
 
 # ---------------- anim ----------------
 robot_events = [(1000, 'goPick'), (3500, 'goLift'), (5000, 'goMove'), (7000, 'goLower'),
@@ -196,5 +217,5 @@ print('robot1 pick  FX z', pick_fx, ' FZ z', pick_fz)
 print('robot1 place FX z', place_fx, ' FZ z', place_fz, ' pocket P02 world', [round(v, 1) for v in place_xy])
 for pid, k in start_pockets.items():
     print(pid, '-> P%02d' % k, A[pid]['position'])
-print('box-station pockets:', [tuple(round(v) for v in pocket_world(k, (-2200, 2487, PI))) for k in (1, 2, 9, 10)])
+print('tray', tray['position'], ' box-station pockets:', [tuple(round(v) for v in pocket_world(k, (-2200, 2487, PI / 2))) for k in (1, 2, 9, 10)])
 print('timeline:', [(tt, ev) for tt, _, ev in timeline], 'end', T_END)

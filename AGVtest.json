@@ -25,6 +25,10 @@
     "PP1.Finger1",
     "PP1.Finger2",
     "AGV",
+    "AGV.Clamp",
+    "AGV.ClampFinger1",
+    "AGV.ClampFinger2",
+    "Tray",
     "Grid",
     "Box"
   ],
@@ -736,7 +740,7 @@
       ],
       "rotation": [
         0,
-        1.570796,
+        0,
         0
       ],
       "placementRelTo": "building",
@@ -752,10 +756,63 @@
         "states": {
           "atLoad": {
             "on": {
-              "AGV_L1": "L1"
+              "AGV_L1": "L1",
+              "AGV_clamp": "clamped"
             }
           },
+          "clamped": {
+            "on": {
+              "AGV_L1": "L1"
+            },
+            "entry": [
+              {
+                "action": "moveTo",
+                "target": "AGV.ClampFinger1",
+                "position": [
+                  0,
+                  210.0,
+                  186.0
+                ],
+                "duration": 800
+              },
+              {
+                "action": "moveTo",
+                "target": "AGV.ClampFinger2",
+                "position": [
+                  0,
+                  210.0,
+                  -186.0
+                ],
+                "duration": 800
+              }
+            ]
+          },
           "L1": {
+            "on": {
+              "AGV_T1": "T1"
+            },
+            "entry": [
+              {
+                "action": "moveTo",
+                "target": "AGV",
+                "position": [
+                  60,
+                  0,
+                  -1900
+                ],
+                "rotation": [
+                  0,
+                  0.0,
+                  0
+                ],
+                "duration": 1350
+              }
+            ]
+          },
+          "T1": {
+            "on": {
+              "AGV_L2": "L2"
+            },
             "entry": [
               {
                 "action": "moveTo",
@@ -770,36 +827,14 @@
                   1.570796,
                   0
                 ],
-                "duration": 1350
-              }
-            ],
-            "on": {
-              "AGV_T1": "T1"
-            }
-          },
-          "T1": {
-            "entry": [
-              {
-                "action": "moveTo",
-                "target": "AGV",
-                "position": [
-                  60,
-                  0,
-                  -1900
-                ],
-                "rotation": [
-                  0,
-                  3.141593,
-                  0
-                ],
                 "duration": 2500
               }
-            ],
-            "on": {
-              "AGV_L2": "L2"
-            }
+            ]
           },
           "L2": {
+            "on": {
+              "AGV_L3": "L3"
+            },
             "entry": [
               {
                 "action": "moveTo",
@@ -811,39 +846,17 @@
                 ],
                 "rotation": [
                   0,
-                  3.141593,
+                  1.570796,
                   0
                 ],
                 "duration": 4275
               }
-            ],
-            "on": {
-              "AGV_T2": "T2"
-            }
-          },
-          "T2": {
-            "entry": [
-              {
-                "action": "moveTo",
-                "target": "AGV",
-                "position": [
-                  -1650,
-                  0,
-                  -1900
-                ],
-                "rotation": [
-                  0,
-                  4.712389,
-                  0
-                ],
-                "duration": 2500
-              }
-            ],
-            "on": {
-              "AGV_L3": "L3"
-            }
+            ]
           },
           "L3": {
+            "on": {
+              "AGV_L4": "L4"
+            },
             "entry": [
               {
                 "action": "moveTo",
@@ -855,39 +868,17 @@
                 ],
                 "rotation": [
                   0,
-                  4.712389,
+                  1.570796,
                   0
                 ],
                 "duration": 10967
               }
-            ],
-            "on": {
-              "AGV_T3": "T3"
-            }
-          },
-          "T3": {
-            "entry": [
-              {
-                "action": "moveTo",
-                "target": "AGV",
-                "position": [
-                  -1650,
-                  0,
-                  2487
-                ],
-                "rotation": [
-                  0,
-                  3.141593,
-                  0
-                ],
-                "duration": 2500
-              }
-            ],
-            "on": {
-              "AGV_L4": "L4"
-            }
+            ]
           },
           "L4": {
+            "on": {
+              "AGV_release": "release"
+            },
             "entry": [
               {
                 "action": "moveTo",
@@ -899,14 +890,114 @@
                 ],
                 "rotation": [
                   0,
-                  3.141593,
+                  1.570796,
                   0
                 ],
                 "duration": 1375
               }
             ]
+          },
+          "release": {
+            "entry": [
+              {
+                "action": "moveTo",
+                "target": "AGV.ClampFinger1",
+                "position": [
+                  0,
+                  210.0,
+                  200.0
+                ],
+                "duration": 800
+              },
+              {
+                "action": "moveTo",
+                "target": "AGV.ClampFinger2",
+                "position": [
+                  0,
+                  210.0,
+                  -200.0
+                ],
+                "duration": 800
+              }
+            ]
           }
         }
+      }
+    },
+    {
+      "id": "AGV.Clamp",
+      "type": "https://w3id.org/ontoeng/factory#JawGripper",
+      "representations": [
+        {
+          "file": "AGV.glb#AGV_Clamp",
+          "unit": 1
+        }
+      ],
+      "placementRelTo": "AGV",
+      "parentObject": "AGV"
+    },
+    {
+      "id": "AGV.ClampFinger1",
+      "type": "https://w3id.org/ontoeng/factory#JawFinger",
+      "representations": [
+        {
+          "file": "AGV.glb#AGV_ClampFinger1",
+          "unit": 1
+        }
+      ],
+      "placementRelTo": "AGV.Clamp",
+      "parentObject": "AGV.Clamp",
+      "properties": {
+        "mass": 0,
+        "restitution": 0.0,
+        "friction": 0.0,
+        "MotionType": "ANIMATED",
+        "isTrigger": true
+      }
+    },
+    {
+      "id": "AGV.ClampFinger2",
+      "type": "https://w3id.org/ontoeng/factory#JawFinger",
+      "representations": [
+        {
+          "file": "AGV.glb#AGV_ClampFinger2",
+          "unit": 1
+        }
+      ],
+      "placementRelTo": "AGV.Clamp",
+      "parentObject": "AGV.Clamp",
+      "properties": {
+        "mass": 0,
+        "restitution": 0.0,
+        "friction": 0.0,
+        "MotionType": "ANIMATED",
+        "isTrigger": true
+      }
+    },
+    {
+      "id": "Tray",
+      "type": "https://w3id.org/ontoeng/factory#Artifact",
+      "representations": [
+        {
+          "file": "Tray.glb",
+          "unit": 1
+        }
+      ],
+      "position": [
+        -40.0,
+        190.0,
+        -1240.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "placementRelTo": "building",
+      "properties": {
+        "mass": 5,
+        "restitution": 0.05,
+        "friction": 0.9
       }
     },
     {

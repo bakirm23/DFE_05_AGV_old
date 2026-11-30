@@ -77,7 +77,17 @@
         {
           "trigger": {
             "type": "timestamp",
-            "data": "12500"
+            "data": "12000"
+          },
+          "event": {
+            "type": "sendEvent",
+            "data": "AGV_clamp"
+          }
+        },
+        {
+          "trigger": {
+            "type": "timestamp",
+            "data": "13500"
           },
           "event": {
             "type": "sendEvent",
@@ -87,7 +97,7 @@
         {
           "trigger": {
             "type": "timestamp",
-            "data": "14150"
+            "data": "15250"
           },
           "event": {
             "type": "sendEvent",
@@ -97,7 +107,7 @@
         {
           "trigger": {
             "type": "timestamp",
-            "data": "16950"
+            "data": "18150"
           },
           "event": {
             "type": "sendEvent",
@@ -107,17 +117,7 @@
         {
           "trigger": {
             "type": "timestamp",
-            "data": "21525"
-          },
-          "event": {
-            "type": "sendEvent",
-            "data": "AGV_T2"
-          }
-        },
-        {
-          "trigger": {
-            "type": "timestamp",
-            "data": "24325"
+            "data": "22825"
           },
           "event": {
             "type": "sendEvent",
@@ -127,21 +127,21 @@
         {
           "trigger": {
             "type": "timestamp",
-            "data": "35592"
+            "data": "34192"
           },
           "event": {
             "type": "sendEvent",
-            "data": "AGV_T3"
+            "data": "AGV_L4"
           }
         },
         {
           "trigger": {
             "type": "timestamp",
-            "data": "38392"
+            "data": "35967"
           },
           "event": {
             "type": "sendEvent",
-            "data": "AGV_L4"
+            "data": "AGV_release"
           }
         }
       ]
