@@ -111,7 +111,7 @@
           "unit": 1
         }
       ],
-      "position": [-99, 267, -926.2],
+      "position": [-99, 235.5, -926.2],
       "rotation": [-1.5707963267949, 1.5707963267949, 0],
       "placementRelTo": "building",
       "statechart": {
@@ -158,7 +158,7 @@
           "unit": 1
         }
       ],
-      "position": [1.45, -225.2, -17.4],
+      "position": [1.45, -202.6, -2.4],
       "rotation": [3.14159, 0, 0],
       "placementRelTo": "B1_Sensor",
       "parentObject": "B1_Sensor"
