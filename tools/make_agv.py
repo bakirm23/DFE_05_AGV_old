@@ -18,15 +18,19 @@ import json, struct, math, sys
 import numpy as np
 
 # ---------------- parameters (mm) ----------------
-DECK = 190.0
-TRAY_C = (-100.0, 120.0)     # tray centre on the AGV, local (x, z)
+import os
+HERE = os.path.dirname(os.path.abspath(__file__))
+BODY_GLB = os.path.join(HERE, '..', 'models', 'AGV_HD1500.glb')   # CC BY 4.0 Sketchfab model, cargo removed
+BODY_SCALE = 0.42
+DECK = 156.0                 # top of the scaled HD1500 deck (370 mm * 0.42)
+TRAY_C = (-100.0, 130.0)     # tray centre on the AGV, local (x, z)
 BASE_H = 40.0
 WALL_H = 15.0
 PITCH_A, PITCH_B = 72.0, 76.0     # along tray long axis (z) / across (x)
 NA, NB = 5, 2
 T = 8.0
 GAP = 13.0
-JAW_Y = 210.0                     # clamp jaw centre height (world), touches only the tray base
+JAW_Y = DECK + 20.0               # clamp jaw centre height, touches only the tray base
 JAW_OPEN, JAW_CLOSED = 200.0, 186.0   # jaw centre distance from tray centre along z
 TRAY_HALF = NA * PITCH_A / 2 + T / 2  # 184
 
@@ -147,9 +151,11 @@ class Model:
             gnodes.append(g)
         gltf = {"asset": {"version": "2.0", "generator": generator}, "scene": 0,
                 "scenes": [{"nodes": [0]}], "nodes": gnodes, "meshes": meshes,
-                "materials": [{"name": nm, "doubleSided": True, "pbrMetallicRoughness": {
+                "materials": [c if isinstance(c, dict) else {"name": nm, "doubleSided": True, "pbrMetallicRoughness": {
                     "baseColorFactor": c, "metallicFactor": 0.1, "roughnessFactor": 0.7}} for nm, c in MATS],
                 "accessors": accessors, "bufferViews": bufferViews, "buffers": [{"byteLength": len(binbuf)}]}
+        if any(isinstance(c, dict) and 'extensions' in c for _, c in MATS):
+            gltf["extensionsUsed"] = ["KHR_materials_emissive_strength"]
         while len(binbuf) % 4:
             binbuf.append(0)
         js = json.dumps(gltf, separators=(',', ':')).encode()
@@ -163,17 +169,27 @@ class Model:
 
 # ======================= AGV =======================
 agv = Model("AGV")
-for i, (sx, sz) in enumerate([(1, 1), (1, -1), (-1, 1), (-1, -1)]):
-    agv.add(f"AGV_Wheel{i+1}", cylinder(sx * 185, 50, sz * 250, 50, 30, 'x'), 'rubber_black')
-agv.add("AGV_Chassis", box(-200, 200, 40, 160, -335, 335), 'body_yellow')
-agv.add("AGV_Deck", box(-210, 210, 160, DECK, -350, 350), 'deck_grey')
-agv.add("AGV_BumperFront", box(-195, 195, 55, 115, -360, -335), 'dark_grey')
-agv.add("AGV_BumperRear", box(-195, 195, 55, 115, 335, 360), 'dark_grey')
-agv.add("AGV_SideStripL", box(200, 203, 90, 110, -300, 300), 'dark_grey')
-agv.add("AGV_SideStripR", box(-203, -200, 90, 110, -300, 300), 'dark_grey')
-agv.add("AGV_Lidar", cylinder(0, DECK, -305, 28, 28, 'y'), 'dark_grey')
-agv.add("AGV_Beacon", cylinder(150, DECK, -300, 14, 60, 'y'), 'beacon_orange')
-agv.add("AGV_FrontMark", box(-60, 60, DECK, DECK + 2, -290, -250), 'beacon_orange')
+
+
+def add_body():
+    """HD1500 meshes, baked: centred on the floor, control-panel end (+x) -> front (-z), scaled."""
+    sys.path.insert(0, HERE)
+    from hdload import meshes_world
+    ms = meshes_world(BODY_GLB)
+    allp = np.vstack([m[1] for m in ms])
+    c = (allp.min(0) + allp.max(0)) / 2
+    ymin = allp[:, 1].min()
+    R = np.array([[0, 0, 1], [0, 1, 0], [-1, 0, 0]], float)     # (x, y, z) -> (z, y, -x)
+    for name, P, N, I, mat in ms:
+        Q = (P - [c[0], ymin, c[2]]) @ R.T * 1000.0 * BODY_SCALE
+        Nn = N @ R.T
+        MATS.append((mat['name'], dict(mat)))
+        M[mat['name']] = len(MATS) - 1
+        agv.add("AGV_Body_" + name.split('_')[1] + '_' + name.split('_')[2], (Q, Nn, list(I)), mat['name'])
+    return (allp.max(0) - allp.min(0)) * 1000.0 * BODY_SCALE
+
+
+BODY_SIZE = add_body()
 
 # clamp: housings (fixed, part of the vehicle) + JawGripper node with two jaws
 tx, tz = TRAY_C

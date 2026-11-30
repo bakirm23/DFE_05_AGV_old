@@ -20,7 +20,7 @@ A = {a['id']: a for a in scene['assets']}
 # ---------------- geometry ----------------
 sys.path.insert(0, __import__('os').path.dirname(__file__))
 import make_agv as MA
-AGV_LOAD = (60.0, -1360.0, 0.0)          # x, z, rotation y. Rotation 0 = driving towards world -z
+AGV_LOAD = (60.0, -1370.0, 0.0)          # x, z, rotation y. Rotation 0 = driving towards world -z
 DECK = MA.DECK
 
 
@@ -42,7 +42,8 @@ FX0 = [-243.7, 369.0, 114.2]
 FX_ROT = [0, -PI / 2, 0]
 FZ_X, FZ_Y = -120.0, 80.0
 FY_X, FY_Z = -6.0, -171.0
-Y_TRAVEL, Y_PICK, Y_PLACE = -40.0, -175.0, -173.0   # gripper tip y = 409.8 + FY_y
+FLOOR = MA.DECK + MA.BASE_H                          # pocket floor height (196)
+Y_TRAVEL, Y_PICK, Y_PLACE = -40.0, -175.0, round(FLOOR + 6.8 - 409.8, 1)   # gripper tip y = 409.8 + FY_y
 
 
 def r1_pose(xw, zw):
@@ -74,7 +75,7 @@ def fingers(rid, closed, delay=None, dur=500):
 start_pockets = {'part_08': 9, 'part_09': 10, 'part_10': 5}
 for pid, k in start_pockets.items():
     x, z = pocket_world(k)
-    A[pid]['position'] = [round(x, 1), 230, round(z, 1)]
+    A[pid]['position'] = [round(x, 1), round(FLOOR, 1), round(z, 1)]
 
 # ---------------- remove course robot PP (re-added as PP1) ----------------
 old_pp = [i for i in scene['scene'] if i == 'PP' or i.startswith('PP.')]
@@ -134,10 +135,12 @@ TURN = 2500        # ms per 90 deg turn
 T_CLAMP = 12000    # clamp closes after robot 1 has loaded
 route = [          # (state, x, z, rotation y). One turn only; the long +z leg is driven sideways
     ('L1', 60, -1900, 0.0),             # forward (-z), away from B1 and PP1
-    ('T1', 60, -1900, PI / 2),          # turn: front now points -x
+    ('T1', 60, -1900, PI / 2),          # turn on the spot: front now points -x
     ('L2', -1650, -1900, PI / 2),       # forward (-x)
-    ('L3', -1650, 2487, PI / 2),        # sideways (+z), mecanum/omni drive
-    ('L4', -2200, 2487, PI / 2),        # forward (-x) into the box station
+    ('T2', -1650, -1900, 0.0),          # turn back: front points -z again
+    ('L3', -1650, 2450, 0.0),           # reverse (+z) - only headings 0 and 90 deg are used
+    ('T3', -1650, 2450, PI / 2),        # turn: front points -x
+    ('L4', -2200, 2450, PI / 2),        # forward (-x) into the box station
 ]
 agv_states = {"atLoad": {"on": {"AGV_L1": "L1"}}}
 timeline = [(T_CLAMP, 'AGV', 'AGV_clamp')]
@@ -164,6 +167,7 @@ agv = {
     "id": "AGV",
     "type": "https://w3id.org/ontoeng/factory#Artifact",
     "representations": [{"file": "AGV.glb", "unit": 1}],
+    "descr": "AGV body: Industrial 3D AGV Trolley (Omron HD-1500), Sketchfab, CC BY 4.0, cargo removed, scaled 0.42",
     "position": [AGV_LOAD[0], 0, AGV_LOAD[1]],
     "rotation": [0, 0, 0],
     "placementRelTo": "building",
@@ -181,7 +185,7 @@ fingers_a = [{"id": f"AGV.ClampFinger{k}", "type": "https://w3id.org/ontoeng/fac
 tx, tz = to_world(*MA.TRAY_C)
 tray = {"id": "Tray", "type": "https://w3id.org/ontoeng/factory#Artifact",
         "representations": [{"file": "Tray.glb", "unit": 1}],
-        "position": [round(tx, 1), DECK, round(tz, 1)], "rotation": [0, 0, 0],
+        "position": [round(tx, 1), round(DECK, 1), round(tz, 1)], "rotation": [0, 0, 0],
         "placementRelTo": "building",
         "properties": {"mass": 5, "restitution": 0.05, "friction": 0.9}}
 agv_assets = [agv, clamp] + fingers_a + [tray]
@@ -217,5 +221,5 @@ print('robot1 pick  FX z', pick_fx, ' FZ z', pick_fz)
 print('robot1 place FX z', place_fx, ' FZ z', place_fz, ' pocket P02 world', [round(v, 1) for v in place_xy])
 for pid, k in start_pockets.items():
     print(pid, '-> P%02d' % k, A[pid]['position'])
-print('tray', tray['position'], ' box-station pockets:', [tuple(round(v) for v in pocket_world(k, (-2200, 2487, PI / 2))) for k in (1, 2, 9, 10)])
+print('tray', tray['position'], ' box-station pockets:', [tuple(round(v) for v in pocket_world(k, (-2200, 2450, PI / 2))) for k in (1, 2, 9, 10)])
 print('timeline:', [(tt, ev) for tt, _, ev in timeline], 'end', T_END)

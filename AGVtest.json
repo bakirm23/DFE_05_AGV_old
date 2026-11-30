@@ -306,7 +306,7 @@
       ],
       "position": [
         -78.0,
-        230,
+        196.0,
         -1384.0
       ],
       "rotation": [
@@ -332,7 +332,7 @@
       ],
       "position": [
         -2.0,
-        230,
+        196.0,
         -1384.0
       ],
       "rotation": [
@@ -358,7 +358,7 @@
       ],
       "position": [
         -78.0,
-        230,
+        196.0,
         -1240.0
       ],
       "rotation": [
@@ -557,7 +557,7 @@
                 "target": "PP1.FloatingY",
                 "position": [
                   -6.0,
-                  -173.0,
+                  -207.0,
                   -171.0
                 ],
                 "duration": 1000
@@ -733,10 +733,11 @@
           "unit": 1
         }
       ],
+      "descr": "AGV body: Industrial 3D AGV Trolley (Omron HD-1500), Sketchfab, CC BY 4.0, cargo removed, scaled 0.42",
       "position": [
         60.0,
         0,
-        -1360.0
+        -1370.0
       ],
       "rotation": [
         0,
@@ -770,7 +771,7 @@
                 "target": "AGV.ClampFinger1",
                 "position": [
                   0,
-                  210.0,
+                  176.0,
                   186.0
                 ],
                 "duration": 800
@@ -780,7 +781,7 @@
                 "target": "AGV.ClampFinger2",
                 "position": [
                   0,
-                  210.0,
+                  176.0,
                   -186.0
                 ],
                 "duration": 800
@@ -805,7 +806,7 @@
                   0.0,
                   0
                 ],
-                "duration": 1350
+                "duration": 1325
               }
             ]
           },
@@ -833,7 +834,7 @@
           },
           "L2": {
             "on": {
-              "AGV_L3": "L3"
+              "AGV_T2": "T2"
             },
             "entry": [
               {
@@ -853,7 +854,51 @@
               }
             ]
           },
+          "T2": {
+            "on": {
+              "AGV_L3": "L3"
+            },
+            "entry": [
+              {
+                "action": "moveTo",
+                "target": "AGV",
+                "position": [
+                  -1650,
+                  0,
+                  -1900
+                ],
+                "rotation": [
+                  0,
+                  0.0,
+                  0
+                ],
+                "duration": 2500
+              }
+            ]
+          },
           "L3": {
+            "on": {
+              "AGV_T3": "T3"
+            },
+            "entry": [
+              {
+                "action": "moveTo",
+                "target": "AGV",
+                "position": [
+                  -1650,
+                  0,
+                  2450
+                ],
+                "rotation": [
+                  0,
+                  0.0,
+                  0
+                ],
+                "duration": 10875
+              }
+            ]
+          },
+          "T3": {
             "on": {
               "AGV_L4": "L4"
             },
@@ -864,14 +909,14 @@
                 "position": [
                   -1650,
                   0,
-                  2487
+                  2450
                 ],
                 "rotation": [
                   0,
                   1.570796,
                   0
                 ],
-                "duration": 10967
+                "duration": 2500
               }
             ]
           },
@@ -886,7 +931,7 @@
                 "position": [
                   -2200,
                   0,
-                  2487
+                  2450
                 ],
                 "rotation": [
                   0,
@@ -904,7 +949,7 @@
                 "target": "AGV.ClampFinger1",
                 "position": [
                   0,
-                  210.0,
+                  176.0,
                   200.0
                 ],
                 "duration": 800
@@ -914,7 +959,7 @@
                 "target": "AGV.ClampFinger2",
                 "position": [
                   0,
-                  210.0,
+                  176.0,
                   -200.0
                 ],
                 "duration": 800
@@ -985,7 +1030,7 @@
       ],
       "position": [
         -40.0,
-        190.0,
+        156.0,
         -1240.0
       ],
       "rotation": [
